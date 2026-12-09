@@ -15,7 +15,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
-/** WebView wrapper for the AO Tix site; adds max brightness while a QR is shown. */
+/** WebView wrapper for the AO Tix site; raises brightness to 75% while a QR is shown. */
 public class MainActivity extends Activity {
   static final String HOME = "https://nicholaslie90.github.io/ao-tix/";
   WebView web;
@@ -77,7 +77,7 @@ public class MainActivity extends Activity {
       runOnUiThread(new Runnable() {
         @Override public void run() {
           WindowManager.LayoutParams lp = getWindow().getAttributes();
-          lp.screenBrightness = on ? 1f : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+          lp.screenBrightness = on ? 0.75f : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
           getWindow().setAttributes(lp);
           if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
           else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
