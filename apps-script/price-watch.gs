@@ -1,7 +1,7 @@
 /**
  * Price watch: LIPPO VILLAGE MAXX BOX → BLOK M, 04-01-2027 06:00 (EXTERNAL).
  * Emails the script owner when price drops to ≤ 30.000 or seats fall below 16.
- * Run setupPriceWatch() once from the editor to authorize + install the 6-hourly trigger.
+ * Run setupPriceWatch() once from the editor to authorize + install the 3-hourly trigger.
  */
 var PW_URL = 'https://web.aotransportbus.com/book/tiket?layanan=9&jmlpenumpang=2' +
   '&tglberangkat=04-01-2027&ispp=false&asal=99&tujuan=13';
@@ -15,7 +15,7 @@ function setupPriceWatch() {
   ScriptApp.getProjectTriggers().forEach(function (t) {
     if (t.getHandlerFunction() === 'checkPriceWatch') ScriptApp.deleteTrigger(t);
   });
-  ScriptApp.newTrigger('checkPriceWatch').timeBased().everyHours(6).create();
+  ScriptApp.newTrigger('checkPriceWatch').timeBased().everyHours(3).create();
   PropertiesService.getScriptProperties().deleteProperty('PW_STATE');
   checkPriceWatch();
 }
