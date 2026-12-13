@@ -1,14 +1,14 @@
 /**
- * Price watch: LIPPO VILLAGE MAXX BOX → BLOK M, 04-01-2027 06:00 (EXTERNAL).
+ * Price watch: LIPPO VILLAGE MAXX BOX → BLOK M, 06-01-2027 06:00 (EXTERNAL).
  * Emails the script owner when price drops to ≤ 30.000 or seats fall below 16.
  * Run setupPriceWatch() once from the editor to authorize + install the 3-hourly trigger.
  */
 var PW_URL = 'https://web.aotransportbus.com/book/tiket?layanan=9&jmlpenumpang=2' +
-  '&tglberangkat=04-01-2027&ispp=false&asal=99&tujuan=13';
+  '&tglberangkat=06-01-2027&ispp=false&asal=99&tujuan=13';
 var PW_TIME = '06:00';
 var PW_TARGET_PRICE = 30000;
 var PW_BASE_SEATS = 16;
-var PW_END = new Date('2027-01-04T06:00:00+07:00');
+var PW_END = new Date('2027-01-06T06:00:00+07:00');
 var PW_TO = 'nicholaslie90@gmail.com';
 
 function setupPriceWatch() {
@@ -49,11 +49,11 @@ function checkPriceWatch() {
   var subj = {
     ERROR: '⚠️ AO price watch: check failed',
     UNCHANGED: 'AO price watch active (Rp ' + slot.price + ', ' + slot.seats + ' kursi)',
-  }[state] || ('🔔 AO 04-01-2027 06:00: ' +
+  }[state] || ('🔔 AO 06-01-2027 06:00: ' +
     (state.indexOf('PRICE_DROP') >= 0 ? 'Rp ' + slot.price + ' ' : '') +
     (state.indexOf('SEATS_TAKEN') >= 0 ? slot.seats + '/' + PW_BASE_SEATS + ' kursi' : ''));
   MailApp.sendEmail(PW_TO, subj,
-    'Maxx Box → Blok M, 04-01-2027 06:00\n' +
+    'Maxx Box → Blok M, 06-01-2027 06:00\n' +
     (slot.error ? 'Error: ' + slot.error : 'Harga: Rp ' + slot.price + '\nKursi tersedia: ' + slot.seats) +
     '\n\n' + PW_URL);
 }
