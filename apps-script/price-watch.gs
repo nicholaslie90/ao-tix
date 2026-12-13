@@ -3,8 +3,11 @@
  * Emails the script owner when price drops to ≤ 30.000 or seats fall below 16.
  * Run setupPriceWatch() once from the editor to authorize + install the 3-hourly trigger.
  */
+var PW_DATE = '06-01-2027';
 var PW_URL = 'https://web.aotransportbus.com/book/tiket?layanan=9&jmlpenumpang=2' +
-  '&tglberangkat=06-01-2027&ispp=false&asal=99&tujuan=13';
+  '&tglberangkat=' + PW_DATE + '&ispp=false&asal=99&tujuan=13';
+// State is keyed per date, so changing PW_DATE + clasp push starts a fresh baseline — no manual setup run.
+var PW_KEY = 'PW_STATE_' + PW_DATE;
 var PW_TIME = '06:00';
 var PW_TARGET_PRICE = 30000;
 var PW_BASE_SEATS = 16;
@@ -16,7 +19,7 @@ function setupPriceWatch() {
     if (t.getHandlerFunction() === 'checkPriceWatch') ScriptApp.deleteTrigger(t);
   });
   ScriptApp.newTrigger('checkPriceWatch').timeBased().everyHours(3).create();
-  PropertiesService.getScriptProperties().deleteProperty('PW_STATE');
+  PropertiesService.getScriptProperties().deleteProperty(PW_KEY);
   checkPriceWatch();
 }
 
@@ -41,19 +44,19 @@ function checkPriceWatch() {
     (slot.seats < PW_BASE_SEATS ? 'SEATS_TAKEN' : '') || 'UNCHANGED';
   var key = state + '|' + (slot.price || '') + '|' + (slot.seats || '');
   var props = PropertiesService.getScriptProperties();
-  var first = props.getProperty('PW_STATE') === null;
-  if (props.getProperty('PW_STATE') === key) return; // email only on change
-  props.setProperty('PW_STATE', key);
+  var first = props.getProperty(PW_KEY) === null;
+  if (props.getProperty(PW_KEY) === key) return; // email only on change
+  props.setProperty(PW_KEY, key);
   if (state === 'UNCHANGED' && !first) return; // back to baseline isn't news
 
   var subj = {
     ERROR: '⚠️ AO price watch: check failed',
     UNCHANGED: 'AO price watch active (Rp ' + slot.price + ', ' + slot.seats + ' kursi)',
-  }[state] || ('🔔 AO 06-01-2027 06:00: ' +
+  }[state] || ('🔔 AO ' + PW_DATE + ' ' + PW_TIME + ': ' +
     (state.indexOf('PRICE_DROP') >= 0 ? 'Rp ' + slot.price + ' ' : '') +
     (state.indexOf('SEATS_TAKEN') >= 0 ? slot.seats + '/' + PW_BASE_SEATS + ' kursi' : ''));
   MailApp.sendEmail(PW_TO, subj,
-    'Maxx Box → Blok M, 06-01-2027 06:00\n' +
+    'Maxx Box → Blok M, ' + PW_DATE + ' ' + PW_TIME + '\n' +
     (slot.error ? 'Error: ' + slot.error : 'Harga: Rp ' + slot.price + '\nKursi tersedia: ' + slot.seats) +
     '\n\n' + PW_URL);
 }
